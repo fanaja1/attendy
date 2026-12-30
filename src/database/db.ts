@@ -30,11 +30,10 @@ export const setupDatabase = () => {
 
 export const addGroup = (id: string, name: string, location: string) => {
   try {
-    const query = `
-      INSERT INTO groupes (id, name, location) 
-      VALUES ('${id}', '${name}', '${location}');
-    `;
-    db.execSync(query);
+    db.runSync(
+      'INSERT INTO groupes (id, name, location) VALUES (?, ?, ?)',
+      [id, name, location]
+    );
     console.log('Group added successfully');
   } catch (error) {
     console.error('Error adding group: ', error);
@@ -53,12 +52,10 @@ export const getGroups = (): Group[] => {
 
 export const updateGroup = (id: string, name: string, location: string) => {
   try {
-    const query = `
-      UPDATE groupes 
-      SET name = '${name}', location = '${location}' 
-      WHERE id = '${id}';
-    `;
-    db.execSync(query);
+    db.runSync(
+      'UPDATE groupes SET name = ?, location = ? WHERE id = ?',
+      [name, location, id]
+    );
     console.log('Group updated successfully');
   } catch (error) {
     console.error('Error updating group: ', error);
@@ -67,8 +64,10 @@ export const updateGroup = (id: string, name: string, location: string) => {
 
 export const deleteGroup = (id: string) => {
   try {
-    const query = `DELETE FROM groupes WHERE id = '${id}';`;
-    db.execSync(query);
+    db.withTransactionSync(() => {
+      db.runSync('DELETE FROM members WHERE groupId = ?', [id]);
+      db.runSync('DELETE FROM groupes WHERE id = ?', [id]);
+    });
     console.log('Group deleted successfully');
   } catch (error) {
     console.error('Error deleting group: ', error);
@@ -77,11 +76,10 @@ export const deleteGroup = (id: string) => {
 
 export const addMember = (id: string, groupId: string, name: string) => {
   try {
-    const query = `
-      INSERT INTO members (id, groupId, name) 
-      VALUES ('${id}', '${groupId}', '${name}');
-    `;
-    db.execSync(query);
+    db.runSync(
+      'INSERT INTO members (id, groupId, name) VALUES (?, ?, ?)',
+      [id, groupId, name]
+    );
     console.log('Member added successfully');
   } catch (error) {
     console.error('Error adding member: ', error);

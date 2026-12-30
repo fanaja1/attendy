@@ -7,5 +7,6 @@ export interface Group {
 
 export interface Member {
     id: string;
+    groupId: string;
     name: string;
-};
+}
